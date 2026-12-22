@@ -1,0 +1,671 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Machine learning powered spam and scam risk assessment">
+
+    <title>ScamShield AI — Message Safety</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="header-container">
+
+            <a href="/" class="brand">
+
+                <div class="brand-logo">S</div>
+
+                <div>
+                    <h2>ScamShield<span> AI</span></h2>
+                    <p>Message Safety</p>
+                </div>
+
+            </a>
+
+            <nav class="navigation"
+                 aria-label="Main navigation">
+
+                <button type="button"
+                        class="nav-button active"
+                        data-view="analyzer"
+                        aria-current="page">
+
+                    Message Analyzer
+
+                </button>
+
+                <button type="button"
+                        class="nav-button"
+                        data-view="performance">
+
+                    Model Performance
+
+                </button>
+
+            </nav>
+
+            <button type="button"
+                    id="themeToggle"
+                    class="outline-button">
+
+                <span id="themeLabel">Dark Mode</span>
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+
+        <!-- MESSAGE ANALYZER -->
+
+        <section id="view-analyzer"
+                 class="view-section">
+
+
+            <!-- HERO -->
+
+            <div class="hero">
+
+                <h1>Think before you trust.</h1>
+
+                <p>
+                    Analyze suspicious messages with machine learning
+                    before sharing information or taking action.
+                </p>
+
+            </div>
+
+
+            <div class="workspace-grid">
+
+
+                <!-- MESSAGE INPUT -->
+
+                <article class="panel input-panel">
+
+                    <div class="panel-header">
+
+                        <h2>Check a message</h2>
+
+                        <p>
+                            Paste an SMS, email, WhatsApp message
+                            or suspicious job offer.
+                        </p>
+
+                    </div>
+
+                    <form id="analysisForm">
+
+                        <label for="messageInput"
+                               class="input-label">
+
+                            Message content
+
+                        </label>
+
+                        <textarea
+                            id="messageInput"
+                            name="message"
+                            minlength="5"
+                            maxlength="10000"
+                            placeholder="Paste your suspicious message here..."
+                            required></textarea>
+
+                        <div class="input-meta">
+
+                            <span id="charCount">
+
+                                0 / 10,000 characters
+
+                            </span>
+
+                            <button type="button"
+                                    id="clearButton"
+                                    class="text-button">
+
+                                Clear
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- SAMPLE MESSAGES -->
+
+                        <div class="sample-section">
+
+                            <p>Try an example</p>
+
+                            <div class="sample-buttons">
+
+                                <button type="button"
+                                        class="sample-button"
+                                        data-sample="prize">
+
+                                    Prize Scam
+
+                                </button>
+
+                                <button type="button"
+                                        class="sample-button"
+                                        data-sample="bank">
+
+                                    Fake Bank Alert
+
+                                </button>
+
+                                <button type="button"
+                                        class="sample-button"
+                                        data-sample="job">
+
+                                    Fake Job Offer
+
+                                </button>
+
+                                <button type="button"
+                                        class="sample-button"
+                                        data-sample="normal">
+
+                                    Normal Message
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="privacy-notice">
+
+                            <strong>Privacy</strong>
+
+                            <p>
+                                Do not paste passwords, actual OTPs
+                                or financial account details.
+                                Messages are not sent to an external AI API.
+                            </p>
+
+                        </div>
+
+
+                        <button type="submit"
+                                id="analyzeButton"
+                                class="primary-button">
+
+                            <span id="buttonText">
+                                Analyze Message
+                            </span>
+
+                            <span id="buttonLoader"
+                                  class="spinner"
+                                  hidden></span>
+
+                        </button>
+
+                    </form>
+
+                    <div id="statusMessage"
+                         class="status-message"
+                         role="status"
+                         aria-live="polite"
+                         hidden></div>
+
+                </article>
+
+
+                <!-- RESULT PANEL -->
+
+                <article class="panel result-panel">
+
+                    <div class="panel-header">
+
+                        <h2>Safety assessment</h2>
+
+                        <p>Machine learning prediction and safety checks</p>
+
+                    </div>
+
+
+                    <!-- EMPTY STATE -->
+
+                    <div id="emptyState"
+                         class="empty-state">
+
+                        <div class="empty-icon">◎</div>
+
+                        <h3>No message analyzed yet</h3>
+
+                        <p>
+                            Enter a message to view its spam score,
+                            risk indicators and safety recommendations.
+                        </p>
+
+                    </div>
+
+
+                    <!-- ANALYSIS RESULT -->
+
+                    <div id="resultSection" hidden>
+
+                        <div id="resultBanner"
+                             class="result-banner">
+
+                            <div id="resultIcon"
+                                 class="result-icon">!</div>
+
+                            <div>
+
+                                <span class="small-label">
+
+                                    Assessment
+
+                                </span>
+
+                                <h3 id="classification">—</h3>
+
+                                <span id="riskLevel"
+                                      class="risk-badge">—</span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- SCORE -->
+
+                        <div class="score-area">
+
+                            <div class="score-header">
+
+                                <div>
+
+                                    <span class="small-label">
+                                        ML spam score
+                                    </span>
+
+                                    <div id="spamScore"
+                                         class="score-value">
+
+                                        0%
+
+                                    </div>
+
+                                </div>
+
+                                <div id="scoreRing"
+                                     class="score-ring">
+
+                                    <div class="score-center"></div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="progress-track">
+
+                                <div id="scoreBar"
+                                     class="progress-fill"></div>
+
+                            </div>
+
+                            <p class="score-note">
+
+                                Model score, not a verified
+                                probability of fraud.
+
+                            </p>
+
+                        </div>
+
+                        <p id="explanation"
+                           class="explanation"></p>
+
+
+                        <!-- RESULT INFORMATION -->
+
+                        <div class="result-meta">
+
+                            <div>
+                                <span>ML Model</span>
+                                <strong id="modelName">—</strong>
+                            </div>
+
+                            <div>
+                                <span>Prediction</span>
+                                <strong id="modelPrediction">—</strong>
+                            </div>
+
+                            <div>
+                                <span>Words analyzed</span>
+                                <strong id="wordCount">—</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- ADDITIONAL RESULTS -->
+
+            <section id="detailsSection" hidden>
+
+                <div class="workspace-grid details-grid">
+
+                    <article class="panel">
+
+                        <div class="panel-header">
+
+                            <h2>Detected indicators</h2>
+
+                            <p>
+                                Additional rule-based content checks.
+                            </p>
+
+                        </div>
+
+                        <div id="indicatorList"
+                             class="indicator-list"></div>
+
+                    </article>
+
+
+                    <article class="panel">
+
+                        <div class="panel-header">
+
+                            <h2>Safety recommendations</h2>
+
+                        </div>
+
+                        <div id="recommendationList"
+                             class="recommendation-list"></div>
+
+                    </article>
+
+                </div>
+
+                <div id="analysisDisclaimer"
+                     class="disclaimer"></div>
+
+            </section>
+
+        </section>
+
+
+        <!-- MODEL PERFORMANCE PAGE -->
+
+        <section id="view-performance"
+                 class="view-section"
+                 hidden>
+
+            <div class="hero">
+
+                <h1>Under the model.</h1>
+
+                <p>
+                    Explore the training dataset and actual
+                    performance of our machine learning models.
+                </p>
+
+            </div>
+
+            <div id="metricsStatus"
+                 class="status-message"
+                 role="status"
+                 hidden></div>
+
+
+            <div id="metricsContent" hidden>
+
+                <!-- SELECTED MODEL -->
+
+                <div class="model-banner">
+
+                    <div>
+                        <p>Selected model</p>
+                        <h2 id="bestModel">—</h2>
+                        <span id="selectionMetric">—</span>
+                    </div>
+
+                    <div class="model-banner-icon">ML</div>
+
+                </div>
+
+
+                <!-- DATASET STATISTICS -->
+
+                <h2 class="section-title">
+                    Dataset overview
+                </h2>
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <span>Cleaned messages</span>
+                        <strong id="totalMessages">—</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>Legitimate messages</span>
+                        <strong id="legitimateMessages">—</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>Spam messages</span>
+                        <strong id="spamMessages">—</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>Test samples</span>
+                        <strong id="testSamples">—</strong>
+                    </article>
+
+                </div>
+
+
+                <!-- MODEL COMPARISON -->
+
+                <article class="panel performance-panel">
+
+                    <div class="panel-header">
+
+                        <h2>Algorithm comparison</h2>
+
+                        <p>
+                            Performance measured on the validation dataset.
+                        </p>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>Algorithm</th>
+                                    <th>Accuracy</th>
+                                    <th>Precision</th>
+                                    <th>Recall</th>
+                                    <th>F1-score</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="modelComparison"></tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div id="modelChart"
+                         class="model-chart"></div>
+
+                </article>
+
+
+                <!-- FINAL TEST PERFORMANCE -->
+
+                <h2 class="section-title">
+                    Final test performance
+                </h2>
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <span>Accuracy</span>
+                        <strong id="testAccuracy">—</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>Precision</span>
+                        <strong id="testPrecision">—</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>Recall</span>
+                        <strong id="testRecall">—</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>F1-score</span>
+                        <strong id="testF1">—</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>ROC-AUC</span>
+                        <strong id="testAUC">—</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>Average precision</span>
+                        <strong id="testAP">—</strong>
+                    </article>
+
+                </div>
+
+
+                <!-- CONFUSION MATRIX -->
+
+                <article class="panel performance-panel">
+
+                    <div class="panel-header">
+
+                        <h2>Confusion matrix</h2>
+
+                        <p>Results on the held-out test dataset.</p>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table class="matrix-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Actual / Predicted</th>
+                                    <th>Non-spam</th>
+                                    <th>Spam</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr>
+                                    <th>Non-spam</th>
+                                    <td id="trueNegative"
+                                        class="correct-cell">—</td>
+                                    <td id="falsePositive"
+                                        class="incorrect-cell">—</td>
+                                </tr>
+
+                                <tr>
+                                    <th>Spam</th>
+                                    <td id="falseNegative"
+                                        class="incorrect-cell">—</td>
+                                    <td id="truePositive"
+                                        class="correct-cell">—</td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <p class="disclaimer">
+
+                Dataset: UCI SMS Spam Collection, CC BY 4.0.
+                Performance on this dataset does not guarantee
+                accuracy against modern scams, phishing websites
+                or unseen languages.
+
+                <a href="https://doi.org/10.24432/C5CC84"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    Dataset source
+
+                </a>
+
+            </p>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+
+            <span>ScamShield AI</span>
+
+            <span>
+                Python · Machine Learning · NLP
+            </span>
+
+            <a href="https://github.com/vediknayak2205"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                Developed by Vedik Nayak
+
+            </a>
+
+        </footer>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+
+</html>
